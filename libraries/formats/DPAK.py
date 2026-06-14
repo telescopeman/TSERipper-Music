@@ -6,23 +6,23 @@ def DPAK(rom):
     
     if wasFound:
         with open(rom, "rb") as cart:
-            chunkData = []
+            sectionData = []
             cart.seek(DPAKStart+4)
             entries = LE_Integer(cart.read(2))
             signature = cart.read(10)
             for entry in range(entries):
-                chunkType   = LE_Integer(cart.read(4))
-                chunkOffset = LE_Integer(cart.read(4))
-                chunkSize   = LE_Integer(cart.read(4))
-                chunkFlags  = LE_Integer(cart.read(4)) #Always 0, never used
+                sectionType   = LE_Integer(cart.read(4))
+                sectionOffset = LE_Integer(cart.read(4))
+                sectionSize   = LE_Integer(cart.read(4))
+                sectionFlags  = LE_Integer(cart.read(4)) #Always 0, never used
 
                 returnOffset = cart.tell()
 
-                cart.seek(chunkOffset+DPAKStart)
-                data = cart.read(chunkSize)
+                cart.seek(sectionOffset+DPAKStart)
+                data = cart.read(sectionSize)
                 
-                chunkData.append(data)
+                sectionData.append(data)
                 cart.seek(returnOffset)
                 
-        return chunkData
+        return sectionData
     return None

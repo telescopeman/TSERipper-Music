@@ -1,6 +1,7 @@
 #Torus Games GBA/DS/Leapster/Didj (and maybe N-Gage) ripping tool
 from libraries.helpers import *
 from libraries.formats.DPAK import *
+from libraries.formats.PMAN import *
 from libraries.formats.audio.MUSC import *
 from libraries.formats.graphics.spritesGBA import *
 from libraries.formats.graphics.spritesRLE import *
@@ -22,7 +23,17 @@ files = dialog("files").paths
 for file in files:
     romName = os.path.basename(file).split(".")[0]
     index = 0
-    if "gba" in file.lower() or "bin" in file.lower():
+    if ".dat" in file.lower(): #packfile.dat or PACKFILE.DAT
+        sectionData = PMAN(file)
+        if sectionData:
+            if not os.path.exists(os.getcwd()+f"/output/{romName}/sections/"):
+                os.makedirs(os.getcwd()+f"/output/{romName}/sections/")
+            for section in sectionData:
+                with open(os.getcwd()+f"/output/{romName}/sections/{index:02}.bin", "w+b") as sectionFile:
+                    sectionFile.write(section)
+                index+=1
+                
+    if ".gba" in file.lower() or ".bin" in file.lower():
         sectionData = DPAK(file)
         if sectionData:
             if not os.path.exists(os.getcwd()+f"/output/{romName}/sections/"):
@@ -52,7 +63,7 @@ for file in files:
                     decodeTrackMaps(section, romName, index)      
                 index+=1
                     
-    if "nds" in file.lower():
+    if ".nds" in file.lower():
         DSFiles = NDS(file)
         for entry in DSFiles:
             if DSFiles[entry].startswith(b'\x04\x00\x01\x00'):
