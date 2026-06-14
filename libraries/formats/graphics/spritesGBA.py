@@ -56,7 +56,7 @@ def decodeGBASprites(data, romName, sectionIndex):
 
                 GBA.seek(spriteOffset+animationOffset)
                 frameBase = GBA.tellExact()
-                frameCount, unknown = GBA.read(2)
+                frameCount, unknownCount = GBA.read(2)
                 playbackSpeed = LE_Integer(GBA.read(2))
 
                 for frame in range(frameCount):

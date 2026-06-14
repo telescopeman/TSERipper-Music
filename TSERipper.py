@@ -25,14 +25,21 @@ for file in files:
     if "gba" in file.lower() or "bin" in file.lower():
         sectionData = DPAK(file)
         if sectionData:
+            if not os.path.exists(os.getcwd()+f"/output/{romName}/sections/"):
+                os.makedirs(os.getcwd()+f"/output/{romName}/sections/")
             for section in sectionData:
+                with open(os.getcwd()+f"/output/{romName}/sections/{index:02}.bin", "w+b") as sectionFile:
+                    sectionFile.write(section)
                 #print(section[0:4])
                 if section.startswith(b'MUSC'): #Music and sound effects (GBA-exclusive, MOD-based)
                     convertMUSC(section, romName)
                 if section[4:8] == b'\x03\x00\x01\x00' or section[4:8] == b'\x04\x00\x01\x00':
                     decodeLevelMaps(section, romName, index)
                 if section.startswith(b'\x03\x00\x01\x00') or section.startswith(b'\x04\x00\x01\x00'):
-                    decodeGBASprites(section, romName, index)
+                    try:
+                        decodeGBASprites(section, romName, index)
+                    except:
+                        print("GBA sprite decoding ran into an error. Comment out this try-except block to debug this.")
                 if section.startswith(b'SPRT') and len(section) > 1000: #The only format that converts perfectly at the moment
                     try:
                         if "numbers" in file.lower() or "zero" in file.lower() or "zro" in file.lower():
@@ -48,9 +55,13 @@ for file in files:
     if "nds" in file.lower():
         DSFiles = NDS(file)
         for entry in DSFiles:
-            if "sprites" in entry:
-                if DSFiles[entry].startswith(b'\x04\x00\x01\x00'):
+            if DSFiles[entry].startswith(b'\x04\x00\x01\x00'):
+                try:
                     decodeGBASprites(DSFiles[entry], romName, index)
+                except:
+                    print("GBA sprite decoding ran into an error. Comment out this try-except block to debug this.")
+            if DSFiles[entry][4:8] == b'\x03\x00\x01\x00' or DSFiles[entry][4:8] == b'\x04\x00\x01\x00':
+                decodeLevelMaps(DSFiles[entry], romName, index)
             index+=1
     
     

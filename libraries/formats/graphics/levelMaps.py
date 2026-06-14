@@ -29,7 +29,7 @@ def getAndDecompressData(GBA, offset):
 def decodeBlockMap(blockMapData, tiles, palettes, paletteOrderTable):
     blocks = []
     blockReader = inMemoryFileReader(blockMapData)
-    for blockIndex in range(len(blockMapData)//32):
+    for blockIndex in range(len(blockMapData)//16):
         blockImage = imageBuilder(32, 32)
         for y in range(4):
             for x in range(4):
@@ -62,6 +62,13 @@ def decodeBlockMap(blockMapData, tiles, palettes, paletteOrderTable):
 
 def decodeLevelMap(levelMapData, blocks, width, height):
     mapReader = inMemoryFileReader(levelMapData)
+    startOffset = LE_Integer(mapReader.read(2))
+    if startOffset == 50:
+        mapReader.seek(4)
+    elif startOffset == 64:
+        mapReader.seek(4)
+    else:
+        mapReader.seek(0)
     levelImage = imageBuilder(width*32, height*32)
     for y in range(height):
         for x in range(width):
@@ -107,10 +114,10 @@ def decodeLevelMaps(data, romName, sectionIndex):
 
         GBA.seek(20, 1) #All of this is currently unknown
 
+        paletteOffset = LE_Integer(GBA.read(4)) #LZB compressed usually
+
         for layerIndex in range(layerCount):
-            if layerIndex == 0:
-                paletteOffset = LE_Integer(GBA.read(4)) #LZB compressed usually
-            else:
+            if layerIndex != 0:
                 GBA.read(4)
 
             GBA.seek(12, 1) #All of this is currently unknown
