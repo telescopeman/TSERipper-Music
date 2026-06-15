@@ -78,7 +78,7 @@ def decodeGBASprites(data, romName, sectionIndex):
                     XSize, YSize = GBA.read(2)
                     
                     spriteImage = imageBuilder(XSize*8, YSize*8)
-                    finalImage = imageBuilder(256, 256)
+                    finalImage = imageBuilder(512, 512)
                     GBA.read(2) #Unknown - always 04? Bits per pixel maybe?
                     
                     for chunk in range(chunkCount):
@@ -108,7 +108,7 @@ def decodeGBASprites(data, romName, sectionIndex):
                         
                         
                     if chunkShape != None:
-                        finalImage.placeBlock(spriteImage.image, (256 - alignX)//2, (256 - alignY)//2) #Expect alignment issues, I decreased the size to 256x256 for testing.
+                        finalImage.placeBlock(spriteImage.image, (256 - alignX), (256 - alignY))
                         
                         finalImage.save(os.getcwd()+f"/output/{romName}/sprites/GBA/{sectionIndex:06}/{entry:04}/{animation:02}_{frame:02}.png")
                     GBA.restore(savedReturnForNextFrame)
