@@ -20,6 +20,7 @@ If anything from the console games gets supported, it'll just be the PACKFILE co
 - RLE sprites (found in their LeapFrog games)
 - GBA music and sound effects (specifically their format, I will not add support for GAX)
 - Level maps (work in progress - some come out broken)
+- Race tracks (found in Cars, NASCAR and Didji Racing)
 - LZB compression (for when I eventually add support for level maps)
 
 # List of games that use this engine
