@@ -15,6 +15,7 @@ If anything from the console games gets supported, it'll just be the PACKFILE co
 
 # Supported formats
 - DPAK containers (found in most of their games from before the DS)
+- PMAN containers (found in the N-Gage titles as `packfile.dat`)
 - GBA sprites (work in progress - very buggy)
 - RLE sprites (found in their LeapFrog games)
 - GBA music and sound effects (specifically their format, I will not add support for GAX)
@@ -64,3 +65,7 @@ DS:
 - Shrek Smash n' Crash Racing
 - The Croods: Prehistoric Party
 - Turbo: Super Stunt Squad
+
+N-Gage:
+- Ashen
+- Operation Shadow
