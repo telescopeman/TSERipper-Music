@@ -1,17 +1,8 @@
-#Torus Games GBA/DS/Leapster/Didj (and maybe N-Gage) ripping tool
+#Torus Games GBA music ripping tool
 from libraries.helpers import *
 from libraries.formats.DPAK import *
 from libraries.formats.PMAN import *
 from libraries.formats.audio.MUSC import *
-from libraries.formats.graphics.spritesGBA import *
-from libraries.formats.graphics.spritesRLE import *
-from libraries.formats.graphics.levelMaps  import *
-from libraries.formats.graphics.trackMaps  import *
-
-try:
-    from libraries.formats.NDS import *
-except:
-    print("Run pip install ndspy in CMD for DS ROM support")
 
 #Set the current working directory
 #(because Python defaults to System32 now when scripts are ran directly for some reason)
@@ -41,39 +32,8 @@ for file in files:
             for section in sectionData:
                 with open(os.getcwd()+f"/output/{romName}/sections/{index:02}.bin", "w+b") as sectionFile:
                     sectionFile.write(section)
-                #print(section[0:4])
-                if section.startswith(b'MUSC'): #Music and sound effects (GBA-exclusive, MOD-based)
+                if section.startswith(b'MUSC'): #Music and sound effects
                     convertMUSC(section, romName)
-                if section[4:8] == b'\x03\x00\x01\x00' or section[4:8] == b'\x04\x00\x01\x00':
-                    decodeLevelMaps(section, romName, index)
-                if section.startswith(b'\x03\x00\x01\x00') or section.startswith(b'\x04\x00\x01\x00'):
-                    try:
-                        decodeGBASprites(section, romName, index)
-                    except:
-                        print("GBA sprite decoding ran into an error. Comment out this try-except block to debug this.")
-                if section.startswith(b'SPRT') and len(section) > 1000: #The only format that converts perfectly at the moment
-                    try:
-                        if "numbers" in file.lower() or "zero" in file.lower() or "zro" in file.lower():
-                            decodeRLESprites(section, romName, index, 0)
-                        else:
-                            decodeRLESprites(section, romName, index, 1)
-                    except:
-                        "" #Errors only happen here when decoding empty or repurposed sections
-                if section.startswith(b'MDE7'): #Race track map format
-                    decodeTrackMaps(section, romName, index)      
-                index+=1
-                    
-    if ".nds" in file.lower():
-        DSFiles = NDS(file)
-        for entry in DSFiles:
-            if DSFiles[entry].startswith(b'\x04\x00\x01\x00'):
-                try:
-                    decodeGBASprites(DSFiles[entry], romName, index)
-                except:
-                    print("GBA sprite decoding ran into an error. Comment out this try-except block to debug this.")
-            if DSFiles[entry][4:8] == b'\x03\x00\x01\x00' or DSFiles[entry][4:8] == b'\x04\x00\x01\x00':
-                decodeLevelMaps(DSFiles[entry], romName, index)
-            index+=1
     
     
 
